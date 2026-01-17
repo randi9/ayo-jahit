@@ -1,9 +1,44 @@
 <script setup>
-const galleryItems = [
+import { ref } from 'vue'
+
+const originalItems = [
+  { id: 7, image: '/images/gamis-model-1.png', category: 'Evening Gowns', title: 'Gamis Modern Two-Tone' },
   { id: 1, image: '/images/gallery-1.png', category: 'Evening Gowns', title: 'Elegant Silk Gown' },
   { id: 2, image: '/images/gallery-2.png', category: 'Bespoke Suits', title: 'Classic Wool Suit' },
   { id: 3, image: '/images/gallery-3.png', category: 'Modern Batik', title: 'Vibrant Batik Dress' }
 ]
+
+// Duplicate items to simulate infinite scrolling length
+const galleryItems = originalItems.concat(originalItems, originalItems).map((item, index) => ({
+  ...item,
+  uniqueKey: `${item.id}-${index}`
+}))
+
+const scrollContainer = ref(null)
+
+const scroll = (direction) => {
+  if (scrollContainer.value) {
+    const { scrollLeft, scrollWidth, clientWidth } = scrollContainer.value
+    const cardWidth = 332 // 300px width + 32px gap approximately
+    const tolerance = 10
+
+    if (direction === 'left') {
+      if (scrollLeft <= tolerance) {
+        // If at the start, jump to the end
+        scrollContainer.value.scrollTo({ left: scrollWidth, behavior: 'smooth' })
+      } else {
+        scrollContainer.value.scrollBy({ left: -cardWidth, behavior: 'smooth' })
+      }
+    } else {
+      if (scrollLeft + clientWidth >= scrollWidth - tolerance) {
+        // If at the end, jump to the start
+        scrollContainer.value.scrollTo({ left: 0, behavior: 'smooth' })
+      } else {
+        scrollContainer.value.scrollBy({ left: cardWidth, behavior: 'smooth' })
+      }
+    }
+  }
+}
 
 const testimonials = [
   { id: 1, name: 'Sari Rahmawati', text: 'Hasil jahitannya sangat rapi dan pas di badan. Pelayanannya juga ramah banget!', role: 'Regular Customer' },
@@ -20,7 +55,7 @@ const testimonials = [
       <div class="hero-content container">
         <span class="hero-subtitle">Premium Custom Tailoring</span>
         <h1 class="hero-title">Wujudkan Busana <br>Impian Anda</h1>
-        <p class="hero-desc">Layanan jahit custom eksklusif dengan detail sempurna dan bahan berkualitas tinggi. Kami menjahit cerita Anda menjadi busana myang elegan.</p>
+        <p class="hero-desc">Layanan jahit custom eksklusif dengan detail sempurna dan bahan berkualitas tinggi. Kami menjahit cerita Anda menjadi busana yang elegan.</p>
         <div class="hero-cta">
           <NuxtLink to="/contact" class="btn btn-primary">Konsultasi Sekarang</NuxtLink>
           <NuxtLink to="/gallery" class="btn btn-outline-light">Lihat Koleksi</NuxtLink>
@@ -57,7 +92,7 @@ const testimonials = [
       </div>
     </section>
 
-    <!-- Featured Gallery -->
+    <!-- Featured Gallery Carousel -->
     <section class="featured-gallery section-padding bg-light">
       <div class="container">
         <div class="section-title">
@@ -65,16 +100,22 @@ const testimonials = [
           <p>Intip beberapa hasil karya terbaik kami</p>
         </div>
         
-        <div class="gallery-grid">
-          <div v-for="item in galleryItems" :key="item.id" class="gallery-card">
-            <div class="gallery-img-wrapper">
-              <img :src="item.image" :alt="item.title" loading="lazy" />
-              <div class="gallery-overlay">
-                <span class="gallery-cat">{{ item.category }}</span>
-                <h3>{{ item.title }}</h3>
+        <div class="carousel-wrapper">
+          <button class="nav-btn prev" @click="scroll('left')">&lt;</button>
+          
+          <div class="gallery-carousel" ref="scrollContainer">
+            <div v-for="item in galleryItems" :key="item.uniqueKey" class="gallery-card carousel-item">
+              <div class="gallery-img-wrapper">
+                <img :src="item.image" :alt="item.title" loading="lazy" />
+                <div class="gallery-overlay">
+                  <span class="gallery-cat">{{ item.category }}</span>
+                  <h3>{{ item.title }}</h3>
+                </div>
               </div>
             </div>
           </div>
+          
+          <button class="nav-btn next" @click="scroll('right')">&gt;</button>
         </div>
         
         <div class="text-center mt-4">
@@ -239,14 +280,58 @@ const testimonials = [
 .bg-light {
   background-color: var(--color-light-gray);
 }
-
-.gallery-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 2rem;
-  margin-bottom: 2rem;
+ /* Carousel Styles */
+.carousel-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
 }
 
+.gallery-carousel {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  gap: 2rem;
+  padding-bottom: 1rem; /* hide scrollbar spacing if needed */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+  scroll-behavior: smooth;
+  width: 100%;
+}
+
+.gallery-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.carousel-item {
+  flex: 0 0 300px;
+  scroll-snap-align: center;
+}
+
+.nav-btn {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1.2rem;
+  transition: all 0.3s ease;
+  z-index: 10;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.nav-btn:hover {
+  background: var(--color-primary);
+  color: white;
+  border-color: var(--color-primary);
+}
+
+/* Original Gallery Card Adjustment for Carousel */
 .gallery-card {
   position: relative;
   overflow: hidden;

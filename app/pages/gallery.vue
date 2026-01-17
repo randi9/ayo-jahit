@@ -7,6 +7,14 @@ const selectedCategory = ref('Semua')
 
 const galleryItems = [
   { 
+    id: 7, 
+    image: '/images/gamis-model-1.png', 
+    category: 'Gaun', 
+    title: 'Gamis Modern Two-Tone',
+    material: 'Premium Crepe Gradient',
+    style: 'Syari Modern'
+  },
+  { 
     id: 1, 
     image: '/images/gallery-1.png', 
     category: 'Gaun', 
